@@ -440,13 +440,13 @@ def build_deck():
           "系统通过内容层级、证据预算和提示词约束减少直接给答案的倾向。没有足够课程证据时应先澄清，但这些措施不能被描述为绝对不泄题的保证。",
           "教学约束分为证据和回答两部分。证据方面，默认 hint 范围会排除题解和被识别的答案层级小节，并只选择预算内完整片段。回答方面，提示词要求先定位问题，再通过逐级提问引导。无足够课程证据时，应说明依据不足或进一步澄清。分块、上下文和历史使用的 token 数都是本地估算，不是精确计费值。这些是工程约束，还需要真实模型的回答检查，不能宣传为绝对不会泄题。")
 
-    s=page("17  模型接入：当前自带密钥，统一服务是后续方案","部署与接入")
+    s=page("17  模型接入：默认自带密钥，支持服务端回退","部署与接入")
     image(s,"settings",.8,1.93,4.8,3.55,"已实现的模型设置界面")
-    smallcard(s,"当前已实现","用户在浏览器配置个人密钥\n后端按请求调用 DeepSeek\n默认不使用部署者公共密钥",6.0,1.95,6.55,1.45)
+    smallcard(s,"当前已实现","默认：个人密钥按请求透传\n可选：服务端公共密钥回退\n开启回退会消耗部署者额度",6.0,1.95,6.55,1.45)
     smallcard(s,"后续可改进","由教师或学校提供受控接入\n配套额度、频率限制与审计\n减少学生逐人配置成本",6.0,3.87,6.55,1.42,TEAL)
     speak(s,"模型接入与部署",
-          "当前使用者需要配置自己的模型密钥，系统已经具备这条接入流程。若推广到课堂，可以进一步设计受控的统一接入服务，但学生零配置尚未实现。",
-          "目前模型接入采用使用者自带密钥的方式。用户在浏览器填写个人密钥，后端按本次请求使用，默认不会消耗部署者的公共密钥。这让现有演示流程可以运行，但也增加了学生首次使用的配置成本。如果推广到课堂，后续可以由教师或学校提供受控的统一接入，并配套额度、频率限制和审计。这个统一接入方案属于后续改进，不能在最终汇报中说成学生已经能够零配置使用。")
+          "当前默认要求使用者配置个人密钥，也支持服务端公共密钥回退。带额度、限流和审计的统一校园接入，仍属于后续改进。",
+          "目前默认采用使用者自带密钥的方式，用户在浏览器配置个人密钥，由后端按本次请求使用。系统也已经支持服务端公共密钥回退：配置有效密钥并开启 ALLOW_SERVER_KEY 后，学生可以不填个人密钥，但会消耗部署者的额度。后续需要完善的是受控的校园统一接入，包括额度、频率限制和审计。现有公共密钥回退与完整的校园接入服务不能混为一谈。")
 
     s=page("18  界面与可用性：让流程能够持续使用","交互实现")
     image(s,"mobile",.8,1.88,1.67,3.5,"手机底部导航")
@@ -509,7 +509,7 @@ def verify_and_render():
     from docx.oxml.ns import qn
     path=OUT/"Zhiyu_Final_Report.pptx"
     prs.save(path);check=Presentation(path)
-    expected=22
+    expected=23
     assert len(check.slides)==expected
     assert len(READ_ALOUD)==expected==len(notes)
     pictures=0
@@ -529,7 +529,7 @@ def verify_and_render():
     normal=doc.styles["Normal"];normal.font.name=FONT;normal.font.size=DocPt(12)
     normal._element.rPr.rFonts.set(qn("w:eastAsia"),FONT)
     doc.add_heading("数据结构智育助教：最终汇报逐字稿",0)
-    doc.add_paragraph("使用方法：按页码逐段朗读；PPT下方“本页讲述”为简版，演讲者备注与本稿为展开版。第22页是答辩备查，可按需要跳过。截图为实际界面中的临时演示数据，未调用真实大模型。")
+    doc.add_paragraph("使用方法：按页码逐段朗读；PPT下方“本页讲述”为简版，演讲者备注与本稿为展开版。最后一页是答辩备查，可按需要跳过。截图为实际界面中的临时演示数据，未调用真实大模型。")
     for x in READ_ALOUD:
         doc.add_heading(f"第{x['slide']:02d}页  {x['title']}",1)
         doc.add_paragraph(x["script"])
@@ -537,7 +537,7 @@ def verify_and_render():
     for file in [path,speech_path]:
         run(["libreoffice","-env:UserInstallation=file:///tmp/zhiyu-final-office","--headless","--convert-to","pdf","--outdir",str(OUT),str(file)])
     pdf=path.with_suffix(".pdf");assert pdf.exists()
-    info=run(["pdfinfo",str(pdf)]);assert re.search(r"Pages:\s+22\b",info),info
+    info=run(["pdfinfo",str(pdf)]);assert re.search(r"Pages:\s+23\b",info),info
     assert speech_path.with_suffix(".pdf").exists()
     preview=Path(tempfile.mkdtemp(prefix="zhiyu-final-preview-"))
     run(["pdftoppm","-scale-to","1280","-png",str(pdf),str(preview/"slide")])
