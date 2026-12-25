@@ -30,7 +30,7 @@ jobs:
           cd frontend
           npx playwright install --with-deps chromium
           sudo apt-get update -qq
-          sudo apt-get install -y -qq libreoffice-impress fonts-noto-cjk poppler-utils
+          sudo apt-get install -y -qq libreoffice-impress libreoffice-writer fonts-noto-cjk poppler-utils
       - name: Build and verify presentation
         run: python docs/reports/build_final_report.py
       - name: Upload presentation bundle
