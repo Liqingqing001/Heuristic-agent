@@ -283,7 +283,8 @@ def smallcard(s,head,body,x,y,w,h=1.28,col=BLUE):
     shape(s,x,y,w,h,"FFFFFF",LINE,True)
     shape(s,x,y,.05,h,col)
     text(s,head,x+.2,y+.13,w-.4,.35,17,col,True)
-    text(s,body,x+.2,y+.59,w-.4,h-.62,13.5,INK)
+    tb=text(s,body,x+.2,y+.59,w-.4,h-.62,13.5,INK)
+    for p in tb.text_frame.paragraphs:p.space_after=Pt(1.5);p.line_spacing=1.05
 
 def build_deck():
     counts=evidence["test_counts"]
